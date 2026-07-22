@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><style>
+body{margin:0;background:#111;color:#fff;font-family:Arial;text-align:center;overflow:hidden}canvas{background:#444;display:block;margin:auto}.joy{position:fixed;bottom:20px;left:20px;width:120px;height:120px;border:2px solid #fff;border-radius:50%}.stick{position:absolute;width:40px;height:40px;background:#fff;border-radius:50%;left:40px;top:40px}
+</style></head><body><div>Score <span id=sc>0</span></div><canvas id=cv width=320 height=520></canvas><div class=joy id=j><div class=stick id=st></div></div><script>
+let c=cv,g=c.getContext('2d'),px=145,py=440,score=0,speed=3,cars=[],dir=0;
+const ac=new (window.AudioContext||window.webkitAudioContext)();
+function beep(f,d){let o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=f;o.connect(gn);gn.connect(ac.destination);gn.gain.value=.05;o.start();o.stop(ac.currentTime+d)}
+setInterval(()=>cars.push({x:[40,145,250][Math.random()*3|0],y:-60}),800);
+j.onpointerdown=e=>ac.resume();
+j.onpointermove=e=>{if(e.buttons){let r=j.getBoundingClientRect(),cx=e.clientX-r.left-60;dir=Math.max(-1,Math.min(1,cx/40));st.style.left=(40+dir*30)+'px';}}
+j.onpointerup=()=>{dir=0;st.style.left='40px';}
+onkeydown=e=>{if(e.key=="ArrowLeft")dir=-1;if(e.key=="ArrowRight")dir=1}
+onkeyup=e=>dir=0;
+function hit(a,b){return a.x<b.x+30&&a.x+30>b.x&&a.y<b.y+50&&a.y+50>b.y}
+(function loop(){g.clearRect(0,0,320,520);g.fillStyle="#666";g.fillRect(20,0,280,520);g.strokeStyle="#fff";g.setLineDash([15,15]);g.beginPath();g.moveTo(160,0);g.lineTo(160,520);g.stroke();g.setLineDash([]);
+px+=dir*5;px=Math.max(25,Math.min(265,px));g.fillStyle='lime';g.fillRect(px,py,30,50);
+g.fillStyle='red';for(let i=cars.length-1;i>=0;i--){let v=cars[i];v.y+=speed;g.fillRect(v.x,v.y,30,50);if(hit({x:px,y:py},v)){beep(120,.4);alert("Game Over! "+(score|0));location.reload()}if(v.y>540){cars.splice(i,1);score+=10;beep(700,.03);}}
+speed=3+score/200;sc.textContent=score|0;requestAnimationFrame(loop)})()
+</script></body></html>
